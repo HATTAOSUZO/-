@@ -1,0 +1,25 @@
+{
+  "id": "/kasara-ai-pages/",
+  "name": "KASARA AI（暗記メーカー）",
+  "short_name": "KASARA AI",
+  "lang": "ja",
+  "start_url": "/kasara-ai-pages/",
+  "scope": "/kasara-ai-pages/",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#f6f7f9",
+  "icons": [
+    {
+      "src": "/kasara-ai-pages/icons/kasara-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/kasara-ai-pages/icons/kasara-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
