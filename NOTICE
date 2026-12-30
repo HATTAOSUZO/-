@@ -1,0 +1,9 @@
+honmono-ocr small
+Copyright (c) 2026 Evan Davis
+
+This model is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+International license (CC BY-NC-SA 4.0). See LICENSE. For commercial use, write to support@honmono.app.
+
+It is a modified version of PP-OCRv6_small_rec from PaddleOCR (https://github.com/PaddlePaddle/PaddleOCR),
+Copyright (c) 2016 PaddlePaddle Authors, licensed under the Apache License 2.0. See LICENSE-PaddleOCR.
+Changes: new 7,854-character output layer, fine-tuned on Japanese text lines, converted to ONNX.
