@@ -1,7 +1,8 @@
 const BASE = "/-/"
-const VERSION = "a5766803f5bd2823"
+const VERSION = "a6f77ebec47f0f3a"
+const HTML_HASH = "d2f044cf46d7ba97b2fb604f80a8c3f777174db6318aaac89eca4cf54a51992f"
 const FILES = ["/-/.nojekyll","/-/assets/deadline-BsXK_p6C.js","/-/assets/det-D8cRVeVz.onnx","/-/assets/dict-DO5sNpjF.json","/-/assets/fsrs-3-4hdNr_vZ.js","/-/assets/fsrs-4-D24i2C49.js","/-/assets/fsrs-4dot5-Bj5i7Mkm.js","/-/assets/fsrs-5-Cl8h6ls5.js","/-/assets/fsrs-7-CEpgiLfR.js","/-/assets/index-BWHGL6Ia.js","/-/assets/index-C3P3ZJVH.css","/-/assets/japaneseLineOcr-CryCwusM.js","/-/assets/ort-wasm-simd-threaded-1QYQn1Hs.wasm","/-/assets/ort-wasm-simd-threaded-BbYCYElJ.mjs","/-/assets/pageTimelineOcr-Busk4xQR.js","/-/assets/rec-eA15bYIh.onnx","/-/assets/tesseract.worker-_1a_mXPx.js","/-/honmono/LICENSE","/-/honmono/LICENSE-PaddleOCR","/-/honmono/NOTICE","/-/honmono/SHA256SUMS","/-/honmono/honmono-ocr-small-int8.onnx","/-/honmono/jp_dict.txt","/-/icons/kasara-180.png","/-/icons/kasara-192.png","/-/icons/kasara-512.png","/-/index.html","/-/manifest.webmanifest","/-/ocr/LICENSE","/-/ocr/eng.traineddata.gz","/-/ocr/jpn.traineddata.gz","/-/ocr/model-notice.txt","/-/ocr/tesseract-core-lstm.wasm.js","/-/ocr/worker.min.js","/-/third-party-licenses/dexie-NOTICE.txt","/-/third-party-licenses/dexie.txt","/-/third-party-licenses/fflate.txt","/-/third-party-licenses/noble-hashes.txt","/-/third-party-licenses/onnxruntime-ThirdPartyNotices.txt","/-/third-party-licenses/react-dom.txt","/-/third-party-licenses/react.txt","/-/third-party-licenses/scheduler.txt","/-/third-party-licenses/tesseract-worker-NOTICE.txt","/-/third-party-licenses/tesseract.js.txt","/-/third-party-licenses/ts-fsrs.txt","/-/third-party-licenses/zod.txt"]
-/* global BASE, VERSION, FILES, caches, self, fetch, URL, Request */
+/* global BASE, VERSION, FILES, HTML_HASH, caches, self, fetch, URL, Request */
 const cachePrefix = `anki-offline-v2:${BASE}:`
 const cacheName = cachePrefix + VERSION
 const assets = new Set(FILES)
@@ -30,7 +31,19 @@ async function cacheFiles() {
     await publish({ kind: 'progress', done, total })
     for (const path of FILES) {
       asset = path
-      if (!await cache.match(path)) await cache.add(new Request(path, { cache: 'reload' }))
+      if (!await cache.match(path)) {
+        const request = new Request(path, { cache: 'reload' })
+        if (path === BASE + 'index.html') {
+          const response = await fetch(request)
+          if (!response.ok) throw new Error('App HTML could not be fetched')
+          const digest = await self.crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer())
+          const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+          if (hash !== HTML_HASH) throw new Error('App HTML is from a different build')
+          await cache.put(request, response)
+        } else {
+          await cache.add(request)
+        }
+      }
       done++
       if (done < total) await publish({ kind: 'progress', done, total })
     }
